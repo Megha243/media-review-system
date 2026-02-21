@@ -17,43 +17,14 @@ def _project_root_path():
 
 
 import os
-
-# def _terminal_session_file():
-#     session_id = os.environ.get("CLI_SESSION_ID")
-
-#     if not session_id:
-#         print("No terminal session ID found. Please login first.")
-#         return None
-
-#     return os.path.join(
-#         _project_root_path(),
-#         f"current_session_{session_id}.txt"
-#     )
-import os
 import uuid
 import tempfile
-
-# def _terminal_session_file():
-#     terminal_id = os.environ.get("WT_SESSION")  # Windows Terminal unique ID
-
-#     if not terminal_id:
-#         terminal_id = os.getpid()  # fallback
-
-#     temp_dir = tempfile.gettempdir()
-
-#     return os.path.join(temp_dir, f"media_cli_session_{terminal_id}.txt")
 
 def _terminal_session_file():
     session_id = os.environ.get("CLI_SESSION_ID")
     return os.path.join(_project_root_path(), f"current_session_{session_id}.txt")
 
 
-def _legacy_process_session_file():
-    return os.path.join(_project_root_path(), f"current_session_{os.getpid()}.txt")
-
-
-def _legacy_global_session_file():
-    return os.path.join(_project_root_path(), 'current_session_token.txt')
 
 def main():
     parser = argparse.ArgumentParser(description="Media Review System CLI")
@@ -90,27 +61,6 @@ def main():
             for user in users:
                 print(f"ID: {user.userid} | Name: {user.name} | Email: {user.mailid} | Joined: {user.date_joined}")
         return
-    # elif args.login:
-
-    #     emailid, password = args.login
-    #     user = login(emailid, password)
-    #     current_session_file = _terminal_session_file()
-    #     project_root = _project_root_path()
-
-    #     with open(os.path.join(project_root, 'last_login_email.txt'), 'w') as f:
-    #         f.write(emailid)
-
-    #     if user:
-    #         token = get_valid_token_for_user(user.userid)
-    #         if token:
-    #             with open(current_session_file, 'w') as cf:
-    #                 cf.write(token)
-    #         print(f"User ID: {user.userid}")
-    #     else:
-    #         if os.path.exists(current_session_file):
-    #             os.remove(current_session_file)
-    #         print("Login failed. Invalid credentials.")
-
     elif args.login:
 
         emailid, password = args.login
@@ -156,38 +106,6 @@ def main():
         get_notifications(args.notification)
 
 
-    # elif args.whoami:
-    #     current_session_file = _terminal_session_file()
-    #     if not os.path.exists(current_session_file):
-    #         legacy_file = _legacy_process_session_file()
-    #         if os.path.exists(legacy_file):
-    #             current_session_file = legacy_file
-    #         else:
-    #             legacy_global_file = _legacy_global_session_file()
-    #             if os.path.exists(legacy_global_file):
-    #                 current_session_file = legacy_global_file
-    #             else:
-    #                 print("No user is currently logged in.")
-    #                 return
-
-        # if not os.path.exists(current_session_file):
-        #     print("No user is currently logged in.")
-        #     return
-
-        # with open(current_session_file, 'r') as cf:
-        #     token = cf.read().strip()
-
-        # user_id = get_user_id_from_token(token) if token else None
-        # if not user_id:
-        #     print("No user is currently logged in.")
-        #     return
-
-        # from media_review_system.db.models import User
-        # user = session.query(User).filter_by(userid=user_id).first()
-        # if user:
-        #     print(f"User ID: {user.userid} | Name: {user.name} | Email: {user.mailid} | Session Token: {token}")
-        # else:
-        #     print("User not found.")
     elif args.whoami:
 
         current_session_file = _terminal_session_file()
