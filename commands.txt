@@ -1,0 +1,63 @@
+ere are all the essential commands you’ll need for your Media Review System project, from setup to testing and running the CLI:
+ $env:CLI_SESSION_ID="terminal1"
+        1. Create and Activate Virtual Environment
+python -m venv venv
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+
+        2. Install Dependencies
+pip install -r requirements.txt
+
+        3. Run Database Migrations (if needed)
+Your project auto-creates tables on import, so no manual migration is needed unless you add Alembic or similar.
+        @ Run Faker
+python populate_fake_data.py   
+        4. Run the CLI Application
+python -m media_review_system.cli [arguments]
+
+Examples:
+
+        @ Sign up:
+python -m media_review_system.cli --sign-up "Name" "email@example.com" "password" "profile_pic" "bio"
+        @ Login:
+python -m media_review_system.cli --login "email@example.com" "password"
+        @list All users
+python -m media_review_system.cli --list-users
+        @ Add media:
+python -m media_review_system.cli --add-media Movie "Movie Name" 2024 Action "Actor1,Actor2" "Director" English 120 "Description" "http://poster.url"
+        @ List media:
+python -m media_review_system.cli --list
+        @whoami
+python -m media_review_system.cli --whoami <User ID> --token <Session Token>
+        @ Add review:
+python -m media_review_system.cli --review MEDIA_ID USER_ID RATING "Comment" --token SESSION_TOKEN
+        @ Bulk review:
+python -m media_review_system.cli --bulk-review reviews.txt USER_ID --token SESSION_TOKEN
+        @ Show reviews:
+python -m media_review_system.cli --show-reviews MEDIA_ID
+        @ Add favorite:
+python -m media_review_system.cli --add-favorite USER_ID MEDIA_ID --token SESSION_TOKEN
+        @ List favorite:
+python -m media_review_system.cli --list-favorite USER_ID --token SESSION_TOKEN
+        @ Set favorite genre:
+python -m media_review_system.cli --set-favorite-genre USER_ID GENRE --token SESSION_TOKEN
+        @ Notifications:
+python -m media_review_system.cli --notification USER_ID --token SESSION_TOKEN
+        @ Top rated:
+python -m media_review_system.cli --top-rated
+        @ Recommend:
+python -m media_review_system.cli --recommend USER_ID --token SESSION_TOKEN
+        @logout
+python -m media_review_system.cli --logout
+
+        5. Run All Unit Tests
+pytest test_media_review.py
+
+6. Deactivate Virtual Environment
+deactivate
+
+Tip:
+Replace arguments in ALL CAPS (like USER_ID, MEDIA_ID, SESSION_TOKEN, etc.) with your actual values.
+
