@@ -64,8 +64,8 @@ def display_reviews_for_media(media_id):
 
 def bulk_review(file_name, user_id):
     try:
-        with open(file_name, 'r') as f:
-            threads = []
+        with open(file_name, 'r') as f: #'with' keyword ensures file is properly closed automatically after processing, even if exceptions occur. It’s a best practice for file handling.
+            threads = [] #stores all thread objects created for adding reviews concurrently. After starting all threads, we call join() on each to wait for their completion before proceeding.
             for line in f:
                 parts = line.strip().split(',')
                 if len(parts) >= 3:
@@ -74,7 +74,7 @@ def bulk_review(file_name, user_id):
                     threads.append(t)
                     t.start()
             for t in threads:
-                t.join()
+                t.join() #"Wait until this thread finishes."If you don’t use join:Program may exit before threads complete.
         print("Concurrent bulk reviews added successfully.")
     except FileNotFoundError:
         print("File not found.")

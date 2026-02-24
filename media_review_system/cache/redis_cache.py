@@ -10,7 +10,7 @@ except Exception:
 
 def cache_set(key, value, expire=300):
     if redis_available:
-        r.set(key, pickle.dumps(value), ex=expire)
+        r.set(key, pickle.dumps(value), ex=expire) #ex=Time To live in seconds
 
 def cache_get(key):
     if redis_available:

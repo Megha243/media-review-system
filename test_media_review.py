@@ -5,7 +5,15 @@ from media_review_system.core.review import add_review
 from media_review_system.db_sqlalchemy import session, engine
 from media_review_system.db.models import Base
 from media_review_system.db.models import User, Media, Review
+import os
+import tempfile
+import threading
+from unittest import mock
+from media_review_system.core.review import bulk_review, display_reviews_for_media
+from media_review_system.core.notification import notification_manager, register_favorite_observers
+from media_review_system.db.models import FavoriteMedia
 
+# Before running tests:  Drop all tables, Recreate schema, Clean slate. That ensures: Tests are isolated and deterministic
 def setup_module(module):
     # Clean up test users/media/reviews before each module
     session.rollback()
@@ -14,6 +22,14 @@ def setup_module(module):
     Base.metadata.create_all(bind=engine)
     session.commit()
 
+def teardown_module(module):
+    # Clean up after tests
+    session.rollback()
+    # Drop and recreate all tables to clean up
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    session.commit()
+# A. Authentication Testing
 def test_user_registration_and_login():
     # Register
     result = sign_up('TestUser', 'testuser@test.com', 'testpass', '', '')
@@ -23,6 +39,7 @@ def test_user_registration_and_login():
     assert user is not None
     assert user.mailid == 'testuser@test.com'
 
+# B. Factory Pattern Testing
 def test_media_factory_and_creation():
     add_media('Movie', 'Test Movie', 2026, 'Action', 'Actor1,Actor2', 'Director1', 'English', 120, 'A test movie', 'http://example.com/poster.jpg')
     media = get_media_by_id(1)
@@ -30,6 +47,7 @@ def test_media_factory_and_creation():
     assert media.type == 'Movie'
     assert media.name == 'Test Movie'
 
+# C. Duplicate Review Prevention
 def test_add_review_and_duplicate_prevention():
     # Add review
     add_review(1, 1, 5, 'Great!')
@@ -41,24 +59,9 @@ def test_add_review_and_duplicate_prevention():
     sys.stdout = sys.__stdout__
     assert 'already reviewed this media' in captured.getvalue()
 
-def teardown_module(module):
-    # Clean up after tests
-    session.rollback()
-    # Drop and recreate all tables to clean up
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    session.commit()
-
-
-# --- Additional Unit Tests ---
-import os
-import tempfile
-import threading
-from unittest import mock
-from media_review_system.core.review import bulk_review, display_reviews_for_media
-from media_review_system.core.notification import notification_manager, register_favorite_observers
-from media_review_system.db.models import FavoriteMedia
-
+# D. Bulk Review Testing (File Handling)
+#Create temporary file, Write valid & invalid reviews, Run bulk_review(), Verify only valid inserted.
+# You are testing: File parsing, Validation logic, DB constraints
 def test_bulk_review_adds_multiple_reviews():
     # Prepare a temp file with valid and invalid reviews
     fd, path = tempfile.mkstemp(text=True)
@@ -75,7 +78,7 @@ def test_bulk_review_adds_multiple_reviews():
         assert len(reviews) == 1  # Only one review allowed per user/media
     finally:
         os.remove(path)
-
+# E. Cache Testing with Mocking
 def test_display_reviews_for_media_uses_cache():
     # Add a review and ensure cache is used
     sign_up('CacheUser', 'cacheuser@test.com', 'cachepass', '', '')
@@ -89,6 +92,7 @@ def test_display_reviews_for_media_uses_cache():
         # Should print the review from cache
         assert any('Cached!' in str(call) for call in captured.call_args_list)
 
+# F. Observer Pattern Testing: You’re testing:Observer registration, Notification trigger, Integration with review logic,  even mock observer.notify.
 def test_observer_notification_on_favorite_review():
     # Add two users, media, favorite, and review
     sign_up('ObsUser', 'obsuser@test.com', 'obspass', '', '')
@@ -117,6 +121,8 @@ def test_observer_notification_on_favorite_review():
         for p in patched:
             p.stop()
 
+# You:Spawn 5 threads, All attempt same review, Assert only 1 review inserted
+# This tests:Thread safety, Duplicate prevention logic,Race condition handling
 def test_concurrent_bulk_review_thread_safety():
     # Add user and media
     sign_up('ThreadUser', 'threaduser@test.com', 'threadpass', '', '')
