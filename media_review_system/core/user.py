@@ -1,14 +1,32 @@
 # User management, authentication
 import datetime
+import os
 from media_review_system.db.models import User, Login, FavoriteMedia, Media
 from media_review_system.db_sqlalchemy import session
-from media_review_system.core.session import generate_token, save_session, get_valid_token_for_user
+from media_review_system.core.session import generate_token, save_session, get_valid_token_for_user, get_user_id_from_token
+
+def _project_root_path():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+def _terminal_session_file():
+    session_id = os.environ.get("CLI_SESSION_ID")
+    return os.path.join(_project_root_path(), f"current_session_{session_id}.txt")
 
 def add_user(name, mailid, profile_pic=None, bio=None):
 	user = User(name=name, mailid=mailid, profile_pic=profile_pic, bio=bio)
 	session.add(user)
 	session.commit()
 	print(f"User '{name}' added successfully with ID {user.userid}.")
+
+def list_users():
+	users = session.query(User).all()
+	if not users:
+		print("No users found.")
+	else:
+		print("User List:")
+		for user in users:
+			print(f"ID: {user.userid} | Name: {user.name} | Email: {user.mailid} | Joined: {user.date_joined}")
+	return
 
 def get_user_by_mailid(mailid):
 	user = session.query(User).filter_by(mailid=mailid).first()
@@ -61,6 +79,51 @@ def login(emailid, password):
 		print(f"Your session token: {token}")
 		return user  # Returns User object
 
+def whoami():
+	current_session_file = _terminal_session_file()
+
+	if not current_session_file or not os.path.exists(current_session_file):
+		print("No user is currently logged in for this terminal.")
+		return
+
+	with open(current_session_file, 'r') as cf:
+		token = cf.read().strip()
+
+	user_id = get_user_id_from_token(token) if token else None
+
+	if not user_id:
+		print("No user is currently logged in.")
+		return
+
+	from media_review_system.db.models import User
+	user = session.query(User).filter_by(userid=user_id).first()
+
+	if user:
+		print(f"User ID: {user.userid} | Name: {user.name} | Email: {user.mailid}")
+	else:
+		print("User not found.")
+
+def logout():
+	import os
+	current_session_file = _terminal_session_file()
+
+	if not current_session_file:
+		print("No terminal session ID found.")
+		return
+
+	if not os.path.exists(current_session_file):
+		print("No user is currently logged in for this terminal.")
+		return
+
+	# Optional: read token before deleting (if you want to invalidate in DB)
+	with open(current_session_file, 'r') as cf:
+		token = cf.read().strip()
+
+	# Remove terminal session file
+	os.remove(current_session_file)
+
+	print("Logout successful for this terminal.")
+
 def add_favorite_media(user_id, media_id=None):
 	"""
 	Add favorite media for a user. If media_id is provided, use it (CLI mode). Otherwise, prompt interactively.
@@ -102,3 +165,4 @@ def set_favorite_genre(user_id, genre=None):
 	user.favorite_genre = genre
 	session.commit()
 	print(f"Favorite genre set to '{genre}'.")
+

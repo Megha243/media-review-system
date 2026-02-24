@@ -55,7 +55,7 @@ def recommend(user_id):
             r.media_id for r in session.query(Review.media_id).filter_by(user_id=other).all()
         )
         overlap = len(user_media & other_media)
-        similarity[other] = overlap
+        similarity[other] = overlap #measuring similarity by count of common media reviewed, can also use cosine similarity or other metrics based on ratings/comments for more accuracy
 
     # Step 4: Pick most similar user(s)
     if not similarity:

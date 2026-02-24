@@ -65,27 +65,18 @@ def display_reviews_for_media(media_id):
 def bulk_review(file_name, user_id):
     try:
         with open(file_name, 'r') as f:
+            threads = []
             for line in f:
                 parts = line.strip().split(',')
                 if len(parts) >= 3:
                     media_id, rating, comment = parts[0], parts[1], ','.join(parts[2:])
-                    # Optionally validate rating
-                    if not (rating.isdigit() and 1 <= int(rating) <= 5):
-                        print(f"Invalid rating for media {media_id}. Skipping.")
-                        continue
-                    # Prevent duplicate reviews
-                    existing_review = session.query(Review).filter_by(user_id=user_id, media_id=int(media_id)).first()
-                    if existing_review:
-                        print(f"Duplicate review for media {media_id} by user {user_id}. Skipping.")
-                        continue
-                    review = Review(
-                        user_id=user_id,
-                        media_id=int(media_id),
-                        rating=int(rating),
-                        comment=comment
-                    )
-                    session.add(review)
-        session.commit()
-        print("Bulk reviews added successfully.")
+                    t = threading.Thread(target=add_review, args=(media_id, user_id, rating, comment))
+                    threads.append(t)
+                    t.start()
+            for t in threads:
+                t.join()
+        print("Concurrent bulk reviews added successfully.")
     except FileNotFoundError:
         print("File not found.")
+    return
+

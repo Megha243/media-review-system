@@ -2,7 +2,7 @@ import redis
 import pickle
 
 try:
-    r = redis.Redis(host='localhost', port=6379, db=0)
+    r = redis.Redis(host='localhost', port=6379, db=0) #try to connect to Redis server. If it’s not running, we’ll catch the exception and disable caching gracefully.
     r.ping()
     redis_available = True
 except Exception:

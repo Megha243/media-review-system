@@ -25,6 +25,7 @@ class MediaFactory:
             return Song(**kwargs)
         else:
             raise ValueError(f"Unknown media type: {media_type}")
+        
 from media_review_system.db.models import Media, Review
 from media_review_system.db_sqlalchemy import session
 from sqlalchemy import func
