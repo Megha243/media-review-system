@@ -79,4 +79,29 @@ def bulk_review(file_name, user_id):
     except FileNotFoundError:
         print("File not found.")
     return
+from concurrent.futures import ThreadPoolExecutor
+
+def bulk_review_ThreadPool(file_name, user_id):
+    try:
+        with open(file_name, 'r') as f:# "With" When it exits:It automatically waits for all tasksIt automatically joins threads. It automatically shuts down pool
+            with ThreadPoolExecutor(max_workers=5) as executor: #Only 5 threads will run at the same time...If 100 tasks exist, they will run in batches of 5
+                for line in f:
+                    parts = line.strip().split(',')
+                    if len(parts) >= 3:
+                        media_id = parts[0]
+                        rating = parts[1]
+                        comment = ','.join(parts[2:])
+
+                        executor.submit( # "Schedule this function to run in thread pool."You don’t manually create or start threads anymore. Executor handles everything.
+                            add_review,
+                            media_id,
+                            user_id,
+                            rating,
+                            comment
+                        )
+
+        print("Concurrent bulk reviews added successfully.")
+
+    except FileNotFoundError:
+        print("File not found.")
 

@@ -14,7 +14,6 @@ def main():
     parser.add_argument('--recommend', metavar='USER_ID', help='Get recommendations for a user (requires --token). Usage: --recommend USER_ID --token SESSION_TOKEN')
     parser.add_argument('--notification', metavar='USER_ID', help='Get notifications for a user (requires --token). Usage: --notification USER_ID --token SESSION_TOKEN')
     
-    parser.add_argument('--add-user', nargs=4, metavar=('NAME', 'MAILID', 'PROFILE_PIC', 'BIO'), help='Add a new user (no password, not for login)')
     parser.add_argument('--sign-up', nargs=5, metavar=('NAME', 'MAILID', 'PASSWORD', 'PROFILE_PIC', 'BIO'), help='Register new user with password')
     parser.add_argument('--list-users', action='store_true', help='List all users')
     parser.add_argument('--login', nargs=2, metavar=('EMAILID', 'PASSWORD'), help='User login')
@@ -68,12 +67,27 @@ def main():
             print("User registered successfully. You can now login.")
         else:
             print("Registration failed. Email may already be in use.")
-            
-    elif args.search:
+
+    elif args.search: #search_media
         from media_review_system.core.media import  search_media
 
         search_media(args.search)
 
+    elif args.list:#list all media
+        from media_review_system.core.media import list_media
+
+        list_media()
+
+    elif args.add_media:
+        from media_review_system.core.media import add_media
+
+        add_media(*args.add_media)
+
+    elif args.show_reviews:
+        from media_review_system.core.review import display_reviews_for_media
+
+        display_reviews_for_media(args.show_reviews)
+        
     elif args.top_rated:
         from media_review_system.core.recommendation import top_rated
 
@@ -121,7 +135,19 @@ def main():
 
         list_favorite_media(args.list_favorite)
 
+    elif args.review:
+        from media_review_system.core.session import get_user_id_from_token
+        token_user_id = get_user_id_from_token(args.token) if args.token else None
+        if not args.token or str(token_user_id) != str(args.review[1]):
+            print("[ERROR] Valid session token required for this action.")
+            return
+        media_id, user_id, rating, comment = args.review
+        from media_review_system.core.review import add_review
+
+        add_review(media_id, user_id, rating, comment)
+
     elif args.set_favorite_genre:
+        from media_review_system.core.session import get_user_id_from_token
         token_user_id = get_user_id_from_token(args.token) if args.token else None
         if not args.token or str(token_user_id) != str(args.set_favorite_genre[0]):
             print("[ERROR] Valid session token required for this action.")

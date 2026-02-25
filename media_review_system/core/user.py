@@ -12,11 +12,6 @@ def _terminal_session_file():
     session_id = os.environ.get("CLI_SESSION_ID")
     return os.path.join(_project_root_path(), f"current_session_{session_id}.txt")
 
-def add_user(name, mailid, profile_pic=None, bio=None):
-	user = User(name=name, mailid=mailid, profile_pic=profile_pic, bio=bio)
-	session.add(user)
-	session.commit()
-	print(f"User '{name}' added successfully with ID {user.userid}.")
 
 def list_users():
 	users = session.query(User).all()
