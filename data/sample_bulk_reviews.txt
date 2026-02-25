@@ -1,3 +1,4 @@
-1,5,Awesome movie!
-2,4,Great show!
-3,3,Good song
+1,9,Awesome movie!
+2,2,Great show!
+3,7,Good song
+4,8,Best Series

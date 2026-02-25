@@ -87,13 +87,14 @@ def main():
         from media_review_system.core.review import display_reviews_for_media
 
         display_reviews_for_media(args.show_reviews)
-        
+
     elif args.top_rated:
         from media_review_system.core.recommendation import top_rated
 
         top_rated()
 
     elif args.recommend:
+        from media_review_system.core.session import get_user_id_from_token
         token_user_id = get_user_id_from_token(args.token) if args.token else None
         if not args.token or str(token_user_id) != str(args.recommend):
             print("[ERROR] Valid session token required for this action.")
@@ -102,6 +103,7 @@ def main():
         recommend(args.recommend)
 
     elif args.notification:
+        from media_review_system.core.session import get_user_id_from_token
         token_user_id = get_user_id_from_token(args.token) if args.token else None
         if not args.token or str(token_user_id) != str(args.notification):
             print("[ERROR] Valid session token required for this action.")
@@ -117,6 +119,7 @@ def main():
         whoami()
 
     elif args.add_favorite:
+        from media_review_system.core.session import get_user_id_from_token
         token_user_id = get_user_id_from_token(args.token) if args.token else None
         if not args.token or str(token_user_id) != str(args.add_favorite[0]):
             print("[ERROR] Valid session token required for this action.")
@@ -127,6 +130,7 @@ def main():
         add_favorite_media(user_id, media_id)
 
     elif args.list_favorite:
+        from media_review_system.core.session import get_user_id_from_token
         token_user_id = get_user_id_from_token(args.token) if args.token else None
         if not args.token or str(token_user_id) != str(args.list_favorite):
             print("[ERROR] Valid session token required for this action.")
